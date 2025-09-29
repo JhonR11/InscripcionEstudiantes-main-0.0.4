@@ -1,0 +1,9 @@
+<app-table
+  [data]="{
+    datos: this.obtenerCompetencias.data()?.data || [],
+    url: 'admin/competencias/crear-competencias'
+  }"
+  [totalPages]="this.totalPages()"
+  [isLoading]="this.obtenerCompetencias.isLoading()"
+  [gruposFiltros]="filtroCompetencias"
+/>

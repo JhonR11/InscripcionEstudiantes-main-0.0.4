@@ -1,0 +1,36 @@
+<div class="card">
+  <p-confirmdialog />
+  <p-toast />
+  <header class="flex flex-row items-center">
+    <i
+      class="pi pi-book"
+      style="font-size: 4rem"
+      style="color: var(--primary-color)"
+    ></i>
+    <div class="ml-2 text-2xl font-bold">{{ texto.title }}</div>
+  </header>
+  
+  <div>
+    aca va la info de la competencia
+  </div>
+</div>  
+<div class="card">
+  <hr />
+<h3 class="text-lg font-semibold m-2">Competencias disponibles</h3>
+
+@if((this.obtenerCompetencias.data()?.length || 0) > 0) {
+  @for (comp of this.obtenerCompetencias.data(); track $index) {
+    <div class="bg-surface-100 dark:bg-surface-800 rounded-md m-2 p-2">
+      <div class="text-md font-semibold">{{ comp.name }}</div>
+      <div class="text-sm font-light">{{ comp.description }}</div>
+    </div>
+  }
+} @else if (this.obtenerCompetencias.isLoading()) {
+  <app-cargando></app-cargando>
+} @else {
+  <no-info></no-info>
+}
+
+</div>
+
+

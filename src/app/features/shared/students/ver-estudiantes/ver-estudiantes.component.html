@@ -1,0 +1,10 @@
+<app-table
+  [gruposFiltros]="filtros"
+  [data]="{
+    datos: this.getStudents.data()?.data?.page || [],
+    url: '/pages/estudiantes/estudiante',
+    ignorar: ['user', 'id']
+  }"
+  [totalPages]="this.totalPages()"
+  [isLoading]="this.getStudents.isLoading()"
+/>

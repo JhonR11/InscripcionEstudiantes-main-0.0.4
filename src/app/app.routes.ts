@@ -23,6 +23,12 @@ export const routes: Routes = [
         canActivate: [authGuardGuard],
         loadChildren: () => import('./features/students/students.routes'),
       },
+      {
+        path: 'professor',
+        data: { roles: [UserTypes.TEACHER] },
+        canActivate: [authGuardGuard],
+        loadChildren: () => import('./features/professor/professor.routes'),
+      },
     ],
   },
   {

@@ -1,0 +1,76 @@
+<div class="card mb-6">
+  <div class="font-semibold text-xl mb-4">Listado de Estudiantes</div>
+
+  <p-table
+    [value]="students()"
+    dataKey="id"
+    [rows]="5"
+    [paginator]="false"
+    [showGridlines]="true"
+    responsiveLayout="scroll"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Carrera</th>
+        <th>Promedio</th>
+        <th>Estado</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-student>
+      <tr>
+        <td>{{ student.nombre }}</td>
+        <td>{{ student.correo }}</td>
+        <td>{{ student.carrera }}</td>
+        <td>{{ student.promedio }}</td>
+        <td>
+          <p-tag
+            [value]="student.estado"
+            [severity]="getSeverity(student.estado)"
+          ></p-tag>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center">No hay estudiantes registrados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<div class="card">
+  <div class="font-semibold text-xl mb-4">Grupos Académicos</div>
+
+  <p-table
+    [value]="grupos()"
+    dataKey="id"
+    [rows]="5"
+    [paginator]="false"
+    [showGridlines]="true"
+    responsiveLayout="scroll"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre de la Clase</th>
+        <th>Salón</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-grupo>
+      <tr>
+        <td>{{ grupo.clase }}</td>
+        <td>{{ grupo.salon }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="2" class="text-center">No hay grupos registrados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

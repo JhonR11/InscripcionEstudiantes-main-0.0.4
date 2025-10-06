@@ -31,7 +31,7 @@ import { CurrentStore } from '../../auth/store/current.store';
     DialogModule,
     ToastModule
   ],
-  templateUrl: './configuration.component.html'
+  templateUrl: './config-profile.html'
 })
 export class ConfigurationComponent{
   // Services
@@ -42,8 +42,6 @@ export class ConfigurationComponent{
   currentStore = inject(CurrentStore);
   
   // Signals
-
-  
   // Forms
   profileForm!: FormGroup;
   passwordForm!: FormGroup;

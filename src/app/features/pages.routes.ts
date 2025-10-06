@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { CursoGenericoComponent } from './shared/cursos/curso-generico/curso-generico.component';
-import { ConfigurationComponent } from './shared/configuration/configuration.component';
+import { ConfigurationComponent } from './shared/config-profile/config-profile';
 
 export default [
   {

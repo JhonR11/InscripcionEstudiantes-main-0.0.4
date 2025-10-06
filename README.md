@@ -61,5 +61,23 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Cambios
 
--Agregue una nueva pantalla de "No hay datos" para mostrar
+-Agregue una nueva pantalla de "No hay datos" para mostrar.
+-Agrege pantalla de configuracion (falta configurar el cambiar contraseña), y los parametros de profersor.
+-Cambios en el dashboard principal en convocatorias.
+-Vista de convocatorias y competencias nuevas.
+-Cambios en el componente topbar.
+-cambios en la store de convocatorias.
+-cambios en convocatoriasServices.
+-cambios en cursos
+-cambios en "Menuprofile
+-cambios en el login.
+-cambios en el loading
+-conponente "TeacherView" para llamar en la vista de profesor
+
+
+## IMPORTANTE
+- Falta agregar todos los cambios hechos en versiones anteriores.
+
+
+
 

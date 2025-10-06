@@ -45,11 +45,11 @@ export const GrupoStore = signalStore(
         queryClient.invalidateQueries({ queryKey: ['grupos'] });
       },
       getGruposPorConvocatoriaStudent(
-        groupId: string
-      ): Promise<ContentResponse<grupoDto>> {
+        callId: string
+      ): Promise<ContentResponse<grupoDto[]>> {
         try {
           const response = firstValueFrom(
-            grupoService.GetGruposPorConvocatoriaStudent(groupId)
+            grupoService.GetGrupos(callId)
           );
           if (!response) throw Error;
           return response;
@@ -57,7 +57,6 @@ export const GrupoStore = signalStore(
           throw error;
         }
       },
-
       getGrupo(id: string): Promise<ContentResponse<grupoDto>> {
         try {
           const response = firstValueFrom(grupoService.GetGrupo(id));

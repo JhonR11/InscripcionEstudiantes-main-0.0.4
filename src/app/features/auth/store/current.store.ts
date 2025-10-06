@@ -23,6 +23,7 @@ const currentInitialValue: currentValueStore = {
   user: null,
   student: null,
   superadmin: null,
+  professor:null,
   isLogin: false,
 };
 const keyUser = environment.keyUser;
@@ -54,6 +55,8 @@ export const CurrentStore = signalStore(
         localStorage.setItem(keyUser, JSON.stringify(user));
       }
     },
+
+    
     setLocalUserData() {
       const user = store.user();
       if (!user) return;

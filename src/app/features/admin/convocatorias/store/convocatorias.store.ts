@@ -102,6 +102,7 @@ export const convocatoriasStore = signalStore(
         }
       },
 
+
       async closeConvocatoria(
         id: string,
         name: string

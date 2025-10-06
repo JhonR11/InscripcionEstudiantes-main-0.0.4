@@ -3,7 +3,7 @@ import { TagModule } from 'primeng/tag';
 import { textCrusosDisponibles } from './const/text.cursos-disponibles';
 import { StatusService } from '../../../../core/shared/service/status/status.service';
 import { ButtonModule, ButtonSeverity } from 'primeng/button';
-import { TitleCasePipe } from '@angular/common';
+import { CommonModule, TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GrupoStore } from 'src/app/features/admin/grupos/store/grupo.store';
 import { injectQuery } from '@tanstack/angular-query-experimental';
@@ -20,6 +20,7 @@ import { noInfo } from "../../no-info/no-info.component";
 import CargandoComponent from "@core/shared/components/cargando/cargando.component";
 import { competenciaStore } from 'src/app/features/admin/competencias/store/competencia.store';
 import { competenciaDto } from 'src/app/features/admin/competencias/model/competenciaDto.type';
+import { TabViewModule } from 'primeng/tabview';
 
 @Component({
   selector: 'app-cursos-disponibles',
@@ -32,6 +33,8 @@ import { competenciaDto } from 'src/app/features/admin/competencias/model/compet
     ConfirmDialogModule,
     NoDataComponent,
     noInfo,
+    CommonModule,
+    TabViewModule,
     CargandoComponent
   ],
   templateUrl: './cursos-disponibles.component.html',
@@ -60,6 +63,7 @@ export class CursosDisponiblesComponent implements OnInit {
   texto = textCrusosDisponibles;
   convocatoriaId = signal<string>('');
   currentPage = signal<number>(1);
+  competenciaSeleccionada = signal<string | null>(null);
 
   ngOnInit(): void {
     // Escuchar el cambio en los queryParams
@@ -80,90 +84,92 @@ export class CursosDisponiblesComponent implements OnInit {
   }
 
   // query para competencias
-  obtenerCompetencias = injectQuery(() => ({
-    queryKey: ['competencias', this.convocatoriaId()],
-    queryFn: async () => {
-      if (!this.convocatoriaId()) return [];
-      const response = await this.competenciaStore.getCompetenciasPorConvocatoria(
-        this.convocatoriaId()
-      );
-      this.competencias.set(response.data);
-      return response.data;
-    },
-    enabled: () => !!this.convocatoriaId(),
-    staleTime: 10 * 60,
-  }));
+  // obtenerCompetencias = injectQuery(() => ({
+  //   queryKey: ['competencias', this.convocatoriaId()],
+  //   queryFn: async () => {
+  //     if (!this.convocatoriaId()) return [];
+  //     const response = await this.competenciaStore.getCompetenciasPorConvocatoria(
+  //       this.convocatoriaId()
+  //     );
+  //     this.competencias.set(response.data);
+  //     return response.data;
+  //   },
+  //   enabled: () => !!this.convocatoriaId(),
+  //   staleTime: 10 * 60,
+  // }));
 
-  // query para grupos/cursos
-    // query para grupos/cursos
+
   obtenerGrupos = injectQuery(() => ({
-    queryKey: ['grupos', this.convocatoriaId(), this.currentPage()],
-    queryFn: async () => {
-      if (!this.convocatoriaId()) return [];
-      const response = await this.grupoStore.getGruposPorConvocatoriaStudent(
-        this.convocatoriaId()
-      );
-      // tu método devuelve un ContentResponse<grupoDto>
-      // si necesitas lista, revisa si el backend devuelve un array
-      this.gruposDisponibles.set(
-        this.filtrarGrupos(Array.isArray(response.data) ? response.data : [response.data])
-      );
-      return response.data;
-    },
-    enabled: () => !!this.convocatoriaId(),
-    staleTime: 10 * 60,
-  }));
+  queryKey: ['grupos', this.convocatoriaId(), this.currentPage()],
+  queryFn: async () => {
+    if (!this.convocatoriaId()) {
+      console.log('[No hay convocatoriaId');
+      return [];
+    }
+    console.log('Llamando grupos con convocatoriaId:', this.convocatoriaId());
 
+    const response = await this.grupoStore.getGruposPorConvocatoriaStudent(
+      this.convocatoriaId()
+    );
+
+    console.log('Respuesta grupos:', response);
+
+    const grupos = Array.isArray(response.data) ? response.data : [];
+    const filtrados = grupos.filter((g) => g.status === 'preliminar' || g.status === 'activo');
+
+    console.log('Grupos filtrados:', filtrados);
+
+    // Extraer competencias únicas de los cursos
+    const competenciasUnicas = new Map<string, competenciaDto>();
+    filtrados.forEach(grupo => {
+      if (grupo.course?.competency) {
+        competenciasUnicas.set(grupo.course.competency.id!, grupo.course.competency);
+      }
+    });
+    
+    const competenciasArray = Array.from(competenciasUnicas.values());
+    this.competencias.set(competenciasArray);
+    console.log('Competencias extraídas:', competenciasArray);
+
+    this.gruposDisponibles.set(filtrados);
+    return response.data;
+  },
+  enabled: () => !!this.convocatoriaId(),
+  staleTime: 10 * 60,
+}));
+
+  seleccionarCompetencia(competenciaId: string): void {
+  this.competenciaSeleccionada.set(competenciaId);
+  console.log('Competencia seleccionada:', competenciaId);
+}
+
+  tieneGruposEnCompetencia(competenciaId: string): boolean {
+  return this.gruposDisponibles().some(g => g.course?.competency?.id === competenciaId);
+}
 
   statusColor(status: string): ButtonSeverity {
     return this.statusService.statusColor(status);
   }
 
-  private matricular(grupoId: string) {
-    console.log('id grupo:', grupoId);
-    const id = this.authStore.student()?.id;
-    if (id) {
-      try {
-        const response = this.enrollmentStore.matricular({
-          studentId: id,
-          groupId: grupoId,
-        });
-        if (!response) throw Error;
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Aceptado',
-          detail: `Se matriculó con éxito :D`,
-          life: 3000,
-        });
-      } catch (error: any) {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Rejected',
-          detail: `Se presentó un error :C ${error.error.message}`,
-          life: 3000,
-        });
-        throw error;
-      }
-    }
-  }
+  
 
-  confirmacionMatricula(grupoId: string) {
-    this.confirmationService.confirm({
-      message: `¿Estás seguro de matricular este curso?`,
-      header: 'Confirmation',
-      closable: true,
-      closeOnEscape: true,
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: {
-        label: 'Aceptar',
-      },
-      rejectButtonProps: {
-        label: 'Cancelar',
-      },
-      rejectVisible: true,
-      accept: () => {
-        this.matricular(grupoId);
-      },
-    });
-  }
+  // confirmacionMatricula(grupoId: string) {
+  //   this.confirmationService.confirm({
+  //     message: `¿Estás seguro de matricular este curso?`,
+  //     header: 'Confirmation',
+  //     closable: true,
+  //     closeOnEscape: true,
+  //     icon: 'pi pi-exclamation-triangle',
+  //     acceptButtonProps: {
+  //       label: 'Aceptar',
+  //     },
+  //     rejectButtonProps: {
+  //       label: 'Cancelar',
+  //     },
+  //     rejectVisible: true,
+  //     accept: () => {
+  //       this.matricular(grupoId);
+  //     },
+  //   });
+  // }
 }

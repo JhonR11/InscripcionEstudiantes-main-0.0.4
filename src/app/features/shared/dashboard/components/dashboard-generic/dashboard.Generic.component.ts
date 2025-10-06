@@ -7,6 +7,7 @@ import { CursosDisponiblesComponent } from 'src/app/features/shared/cursos/curso
 import { ConvocatoriasActivasComponent } from '../../../convocatorias/convocatorias-activas/convocatorias-activas.component';
 import { headerDasboardType } from '../../dashboard/dashboard.type';
 import { CurrentStore } from 'src/app/features/auth/store/current.store';
+import { TeacherViewComponent } from "../../../teacher-view/teacher-view.component";
 
 interface dashboardData {
   convocatoria: convocatoria;
@@ -19,7 +20,8 @@ interface dashboardData {
     ConvocatoriasActivasComponent,
     HeaderDashboardComponent,
     CursosDisponiblesComponent,
-  ],
+    TeacherViewComponent
+],
   templateUrl: './dashboard.Generic.component.html',
   styleUrl: './dashboard.Generic.component.scss',
 })
